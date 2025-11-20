@@ -1,0 +1,875 @@
+{
+  "name": "Meeting → Notes & Proposal Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1108RxgRbDiagH_-w1OzyRIWrYsSCI-w2",
+          "mode": "list",
+          "cachedResultName": "Automate meeting notes and offer creation",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1108RxgRbDiagH_-w1OzyRIWrYsSCI-w2"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        16
+      ],
+      "id": "10d2fa44-f40e-4b4b-8b60-176c99313c34",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "fpV1lKlz47MsX9xy",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        208
+      ],
+      "id": "cd987c76-8316-4aa0-ba36-ecad01ebd11b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "I9av01fz7ctA8QnZ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "subject": "={{ 'Notes and proposals for cooperation - ' + ($('Extract Meeting Metadata').item.json.output.Title || 'Our meeting') }}",
+        "emailType": "text",
+        "message": "=Ladies and Gentlemen,\n\nThank you for participating in the meeting \"{{ $('Extract Meeting Metadata').item.json.output.Title }}\".\n\nI am attaching a summary of the meeting and a proposal for cooperation relating to the topics discussed.\n\nMeeting notes: \nhttps://docs.google.com/document/d/{{ $('Create Meeting Notes Doc').item.json.id }}/edit\n\nCooperation proposal: https://docs.google.com/document/d/{{ $('Create Proposal Doc').item.json.id }}/edit\n\nIf you have any questions or would like to discuss any aspect of the proposal in more detail, please contact us.\n\nSincerely,\nSebastian",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1264,
+        112
+      ],
+      "id": "29c4257f-d38a-40c0-ae25-7ead927c5290",
+      "name": "Sending offer and notes",
+      "webhookId": "e09bcc0c-a28b-48fa-b80b-aa526962fd15",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gOpSSh0fESEacjJf",
+          "name": "sebkaz.n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1056,
+        112
+      ],
+      "id": "66928390-c205-4182-88de-288ad9932672",
+      "name": "Merge proposal & offers"
+    },
+    {
+      "parameters": {
+        "content": "## Meeting Summary\n#### Creates a detailed meeting summary following a structured format: participants, summary, key actions, decisions, discussed topics, and next steps.",
+        "height": 288,
+        "width": 256,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "f762bd45-c6c6-4a49-88f0-f4c19e03117d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Cooperation Proposal\n#### Creates a personalized business proposal based on the meeting summary.",
+        "height": 256,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -16,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "8e57b274-ec24-4023-b913-b28adf5d4433",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Google Drive Trigger\n#### Monitors a specific Google Drive folder and triggers the workflow whenever a new file is created.",
+        "height": 368,
+        "width": 176
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1024,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "c0f4a7c0-9526-4cd8-b2e0-8d7445f6864d",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Extract Meeting Metadata\n#### Uses AI to extract the meeting title and participant email addresses from the text.",
+        "height": 320,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -848,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "61d69ffb-dde2-40f9-92ba-2425e4d2489d",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Download Meeting File\n#### Downloads the newly added Google Drive file and converts it to plain text format.",
+        "height": 336,
+        "width": 182,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -608,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "f09013da-dfe4-4988-9e02-d92e6fd83f49",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Convert File to Text\n#### Extracts raw text content from the downloaded file so it can be processed by AI nodes.",
+        "height": 384,
+        "width": 150,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -432,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "b321b86f-2016-4df4-9321-b00283d54c4f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Create Proposal Doc\n#### Creates a new Google Docs document for the cooperation proposal.",
+        "height": 384,
+        "width": 160
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        240,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "01c17b44-6c29-4656-ad2a-8451832136a0",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n## Create Meeting Notes Doc\n#### Creates a new Google Docs file that will store AI-generated meeting notes.",
+        "height": 384,
+        "width": 176,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "095ede11-f535-442e-a0d3-1d83b64cd9a3",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n## Insert Meeting Summary\n#### Inserts the generated meeting summary into the meeting notes document.",
+        "height": 304,
+        "width": 192,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        416,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "83caaa11-b290-461d-a7ab-f8ee82b7a492",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Insert Proposal Text\n#### Inserts the AI-generated proposal text into the proposal document.",
+        "height": 320,
+        "width": 192,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        416,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "c6aafd50-f9d7-4611-a4ea-b339e6dcac3c",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n## Export Meeting Notes\n#### Downloads the completed meeting notes document as a binary file.",
+        "height": 368,
+        "width": 160
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        624,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "c0ea1f3e-fed0-40e2-9d8d-0bcd8c7a11c2",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "## Export Proposal Document\n#### Downloads the complete proposal document as a binary file.",
+        "height": 352,
+        "width": 192,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        608,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "7551cebc-9875-4b31-8181-5e31bfb95756",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n## Prepare Meeting Notes Binary\n#### Assigns the downloaded file to the workflow data as meetingNotes.",
+        "height": 368,
+        "width": 182,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        800,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "378f3edd-ab7f-4240-ab2c-f074a0d87639",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "## Prepare Proposal Binary\n#### Assigns the downloaded proposal file to workflow data as cooperationProposal.",
+        "height": 368,
+        "width": 198,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        800,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "2be5097b-3908-40a1-8caa-707a98f37e2e",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "## Merge Docs for Email\n#### Combines the binary files of both documents into a single payload for the email node.",
+        "height": 336,
+        "width": 192,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1008,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "8fc6c766-a802-4038-934d-7924d01c25f1",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "content": "## Send Meeting Notes & Proposal\n#### Sends an email containing links to the meeting notes and proposal. Includes the extracted meeting title in the subject line.",
+        "height": 368,
+        "width": 224,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1216,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "ce6a8e64-f577-487e-95da-f792ee1edcf9",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n## Google Gemini Chat Model\n#### Provides the LLM backend",
+        "height": 272,
+        "width": 192,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -432,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "cc74d744-894a-40a2-b2da-2489cb5b4f7c",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.name }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "E-mail",
+              "description": "Email addresses of all participants"
+            },
+            {
+              "name": "Title",
+              "description": "Title of the meeting"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "=You're an expert at extracting data from text. Your task is to extract only the meeting title and participant email addresses from the provided text.\n\nIf a field's value cannot be extracted, skip it. Don't guess.\n\nFields to extract:\n- E-mail\n- Title"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        -848,
+        16
+      ],
+      "id": "f9c30974-77c9-4515-8e5c-b08ff7d9c6cc",
+      "name": "Extract Meeting Metadata"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Google Drive Trigger').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -576,
+        16
+      ],
+      "id": "d43ac92d-de40-42c3-920a-cef2f631c836",
+      "name": "Download Meeting File",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "fpV1lKlz47MsX9xy",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a detailed meeting summary based on the following <transcription> according to the structure below:\n\n<strong>Participants</strong>\nList all participants with their full names, roles and e-mails (if mentioned)\n{{ $('Extract Meeting Metadata').item.json.output['E-mail'] }}\n\n<strong>Summary</strong>\nProvide a concise overview (100-150 words) of the key points discussed during the meeting and decisions made\n\n<strong>Key Actions and Decisions</strong>\nList all action items including:\n- Responsible person\n- Description of the task\n- Due date (if mentioned)\n- Priority level (if applicable)\n\n<strong>Discussed Topics</strong>\nFor each main topic discussed, include:\n- Topic heading with timestamp\n- Main points discussed (300-500 words per topic)\n- Relevant details (names, dates, technical specifications, prices, quantities, schedules)\n- Raised challenges or concerns\n- Decisions made regarding this topic\n\n<strong>Next Steps</strong>\nProvide agreed follow-up actions and any planned future meetings\n\nUse English.\n\n**Important:** \nDo not add your own comments or interjections. Create only summary text.\n\n<transcription>\n{{ $json.data }}\n</transcription>",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -272,
+        16
+      ],
+      "id": "adbb7549-8742-4ec5-91b3-f7b47d91727d",
+      "name": "Meeting Summary"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        16
+      ],
+      "id": "f306177e-c747-4862-a8b3-6a7b99d82720",
+      "name": "Convert File to Text"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Based on the following <meeting_summary>, create a professional business proposal containing the following sections:\n\n<strong>Collaboration Proposal</strong>\n\n<strong>1. Executive Summary</strong>\n- A brief description of the client’s needs identified during the meeting (1-2 paragraphs)\n- A concise description of the proposed solution\n\n<strong>2. Client Challenges and Goals</strong>\n- Clear identification of the problems/challenges the client is facing (based on the meeting)\n- A list of specific goals the client wants to achieve\n\n<strong>3. Proposed Solution</strong>\n- Detailed description of our recommended services/products\n- How our solution addresses each identified challenge\n- Expected outcomes and benefits\n- Implementation timeline with key milestones\n\n<strong>4. Investment and ROI</strong>\n- Transparent pricing structure with options, if applicable\n- Terms and payment schedule\n- Expected return on investment with specific metrics\n\n<strong>5. Why Us?</strong>\n- Relevant experience and expertise (tailored to this client’s specific needs)\n- Unique advantages of our approach\n- Client references or examples of previous work (if mentioned during the meeting)\n\n<strong>6. Next Steps</strong>\n- Clear call to action\n- Decision-making timeline\n- Overview of the implementation process\n\nEnsure that all financial data is accurate, and all promised outcomes are specific and measurable.\n\n**Important:** \nDo not add your own comments or interjections. Create only business proposal.\n\n<meeting_summary>\n{{ $json.text }}\n</meeting_summary>",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        0,
+        16
+      ],
+      "id": "8a2558ae-95a8-496f-b0c6-c82b565e83f0",
+      "name": "Cooperation Proposal"
+    },
+    {
+      "parameters": {
+        "folderId": "1108RxgRbDiagH_-w1OzyRIWrYsSCI-w2",
+        "title": "={{ 'Cooperation proposal - ' + ($('Extract Meeting Metadata').item.json.output.Title || 'Spotkanie z ' + new Date().toLocaleDateString('pl-PL')) }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        272,
+        16
+      ],
+      "id": "c13f6fd1-123d-4235-9c2a-51c4008c2206",
+      "name": "Create Proposal Doc",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "cAnAsXXBp9uaL4pm",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "1108RxgRbDiagH_-w1OzyRIWrYsSCI-w2",
+        "title": "={{ ($('Extract Meeting Metadata').item.json.output.Title || 'Meeting notes') + ' - ' + new Date().toLocaleDateString('pl-PL') }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        272,
+        192
+      ],
+      "id": "c82468c4-8394-403c-8dea-f15be63cb24c",
+      "name": "Create Meeting Notes Doc",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "cAnAsXXBp9uaL4pm",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Cooperation Proposal').item.json.text }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        464,
+        16
+      ],
+      "id": "a0c9b4c9-115c-47d3-b230-dfcbda10cd47",
+      "name": "Insert Proposal Text",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "cAnAsXXBp9uaL4pm",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Meeting Summary').item.json.text }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        464,
+        192
+      ],
+      "id": "4cbf62ec-a64b-4352-a8cb-73bd45d7ec36",
+      "name": "Insert Meeting Summary",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "cAnAsXXBp9uaL4pm",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Create Proposal Doc').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "fileName": "cooperationProposal"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        656,
+        16
+      ],
+      "id": "c9e4a3ae-48ca-4bb5-afce-c6b8b808ef4a",
+      "name": "Export Proposal Document",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "fpV1lKlz47MsX9xy",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Create Meeting Notes Doc').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "fileName": "meetingNotes"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        656,
+        192
+      ],
+      "id": "08e27ca1-0238-4b2e-a0ec-229ef05bbd62",
+      "name": "Export Meeting Notes",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "fpV1lKlz47MsX9xy",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb7ac3e8-4920-46a9-9f28-4647daa795e4",
+              "name": "meetingNotes",
+              "value": "={{ $('Export Meeting Notes').item.binary.data }}",
+              "type": "binary"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        848,
+        192
+      ],
+      "id": "eeee7d00-2b31-448e-9f74-f732a4ff4ee3",
+      "name": "Prepare Meeting Notes Binary"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "648b95d1-64cd-4b6a-885e-6e7f02bb8d2e",
+              "name": "cooperationProposal",
+              "value": "={{ $('Export Proposal Document').item.binary.data }}",
+              "type": "binary"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        848,
+        16
+      ],
+      "id": "323c72f7-de12-4b55-a1c2-4e5bff5390b4",
+      "name": "Prepare Proposal Binary"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Meeting Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Meeting Metadata",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Meeting Summary",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Cooperation Proposal",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sending offer and notes": {
+      "main": [
+        []
+      ]
+    },
+    "Merge proposal & offers": {
+      "main": [
+        [
+          {
+            "node": "Sending offer and notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Meeting Metadata": {
+      "main": [
+        [
+          {
+            "node": "Download Meeting File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Meeting File": {
+      "main": [
+        [
+          {
+            "node": "Convert File to Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meeting Summary": {
+      "main": [
+        [
+          {
+            "node": "Cooperation Proposal",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Meeting Notes Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert File to Text": {
+      "main": [
+        [
+          {
+            "node": "Meeting Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cooperation Proposal": {
+      "main": [
+        [
+          {
+            "node": "Create Proposal Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Proposal Doc": {
+      "main": [
+        [
+          {
+            "node": "Insert Proposal Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Meeting Notes Doc": {
+      "main": [
+        [
+          {
+            "node": "Insert Meeting Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Proposal Text": {
+      "main": [
+        [
+          {
+            "node": "Export Proposal Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Meeting Summary": {
+      "main": [
+        [
+          {
+            "node": "Export Meeting Notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export Proposal Document": {
+      "main": [
+        [
+          {
+            "node": "Prepare Proposal Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export Meeting Notes": {
+      "main": [
+        [
+          {
+            "node": "Prepare Meeting Notes Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Meeting Notes Binary": {
+      "main": [
+        [
+          {
+            "node": "Merge proposal & offers",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Prepare Proposal Binary": {
+      "main": [
+        [
+          {
+            "node": "Merge proposal & offers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a3afb69c-3dcb-4716-8016-f1d71db21ac2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4de8a13b1a92f934a2c777a93d52eceb8549afda747f6c680f227b748b6c36da"
+  },
+  "id": "z5HXBRbPCejhYaPj",
+  "tags": []
+}
